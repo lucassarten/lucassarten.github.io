@@ -2343,19 +2343,46 @@ hiddenInput.autocomplete = 'off';
 hiddenInput.spellcheck = false;
 document.body.appendChild(hiddenInput);
 
-// When the board is tapped on mobile, focus the hidden input so the on-screen keyboard appears
-const boardEl = document.getElementById('board');
-boardEl.addEventListener('touchstart', function (e) {
-  // try to focus without scrolling; some browsers don't support the option, so fallback and
-  // reset scroll after a short timeout
-  try {
-    hiddenInput.focus({ preventScroll: true });
-  } catch (err) {
-    hiddenInput.focus();
-    // ensure page stays at top after keyboard opens
-    setTimeout(() => window.scrollTo(0, 0), 50);
-  }
-}, {passive: false});
+// add a small mobile-only button below the board to explicitly open the keyboard
+function createMobileOpenKeyboardButton() {
+  // detect touch-capable devices
+  const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  if (!isTouch) return null;
+  const btn = document.createElement('button');
+  btn.textContent = 'Open keyboard';
+  btn.id = 'open-keyboard-btn';
+  btn.style.display = 'block';
+  btn.style.margin = '12px auto';
+  btn.style.padding = '8px 14px';
+  btn.style.fontFamily = 'Allerta, sans-serif';
+  btn.style.fontSize = '16px';
+  btn.style.borderRadius = '8px';
+  btn.style.border = 'none';
+  btn.style.background = '#ffffff';
+  btn.style.color = '#222';
+  btn.style.cursor = 'pointer';
+  // insert after the board element
+  boardEl.parentNode.insertBefore(btn, boardEl.nextSibling);
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    try {
+      hiddenInput.focus({ preventScroll: true });
+      mobileInputFocused = true;
+    } catch (err) {
+      hiddenInput.focus();
+      mobileInputFocused = true;
+      setTimeout(() => window.scrollTo(0, 0), 50);
+    }
+    // small scroll reset safety
+    setTimeout(() => window.scrollTo(0, 0), 100);
+  });
+  return btn;
+}
+
+// create button on load if appropriate
+window.addEventListener('load', function () {
+  createMobileOpenKeyboardButton();
+});
 
 // display the results list on page load
 window.addEventListener("load", (event) => {

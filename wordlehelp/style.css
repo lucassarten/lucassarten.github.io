@@ -84,11 +84,26 @@ ul li {
   font-family: Allerta;
   background:white;
   display: inline-block;
-  width: 10%;
-  padding: 10px;
-  margin: 5px;
+  width: auto;
+  min-width: 48px;
+  padding: 8px 10px;
+  margin: 6px;
   border: 1px solid #ddd;
   border-radius: 20px;
+}
+
+@media (max-width: 480px) {
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  ul li {
+    font-size: clamp(12px, 3.5vw, 14px);
+    padding: 6px 8px;
+    min-width: 44px;
+  }
 }
 
 footer {
