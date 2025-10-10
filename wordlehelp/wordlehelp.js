@@ -2366,8 +2366,6 @@ window.addEventListener("load", (event) => {
 
 // listener for board text input, handles typing input on the board
 document.addEventListener("keydown", function (event) {
-  // if the hidden input is focused, let its handlers manage input to avoid double events
-  if (document.activeElement === hiddenInput) return;
   if (event.key == "Backspace") {
     // erase last letter
     if (col <= 0 && row > 0) {
