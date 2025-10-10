@@ -2325,11 +2325,19 @@ const hiddenInput = document.createElement('input');
 hiddenInput.setAttribute('type', 'text');
 hiddenInput.setAttribute('inputmode', 'text');
 hiddenInput.setAttribute('aria-hidden', 'true');
-hiddenInput.style.position = 'absolute';
+// position the hidden input near the top-left of the viewport so focusing it doesn't cause the
+// browser to scroll the page down (mobile browsers try to bring focused inputs into view).
+hiddenInput.style.position = 'fixed';
+hiddenInput.style.top = '8px';
+hiddenInput.style.left = '8px';
 hiddenInput.style.opacity = '0';
-hiddenInput.style.left = '-9999px';
 hiddenInput.style.height = '1px';
 hiddenInput.style.width = '1px';
+hiddenInput.style.border = 'none';
+hiddenInput.style.padding = '0';
+hiddenInput.style.margin = '0';
+hiddenInput.style.background = 'transparent';
+hiddenInput.style.zIndex = '9999';
 hiddenInput.autocapitalize = 'off';
 hiddenInput.autocomplete = 'off';
 hiddenInput.spellcheck = false;
@@ -2340,12 +2348,27 @@ const boardEl = document.getElementById('board');
 boardEl.addEventListener('touchstart', function (e) {
   // prevent double handling by the click handler
   e.preventDefault();
-  hiddenInput.focus();
+  // try to focus without scrolling; some browsers don't support the option, so fallback and
+  // reset scroll after a short timeout
+  try {
+    hiddenInput.focus({ preventScroll: true });
+  } catch (err) {
+    hiddenInput.focus();
+    // ensure page stays at top after keyboard opens
+    setTimeout(() => window.scrollTo(0, 0), 50);
+  }
+  // extra safety: attempt to reset scroll in case the browser scrolled
+  setTimeout(() => window.scrollTo(0, 0), 100);
 }, {passive: false});
 
 // also focus the hidden input when clicking anywhere on the board (desktop optional)
 boardEl.addEventListener('mousedown', function () {
-  hiddenInput.focus();
+  try {
+    hiddenInput.focus({ preventScroll: true });
+  } catch (err) {
+    hiddenInput.focus();
+    setTimeout(() => window.scrollTo(0, 0), 50);
+  }
 });
 
 // display the results list on page load
@@ -2355,6 +2378,8 @@ window.addEventListener("load", (event) => {
 
 // listener for board text input, handles typing input on the board
 document.addEventListener("keydown", function (event) {
+  // if the hidden input is focused, let its handlers manage input to avoid double events
+  if (document.activeElement === hiddenInput) return;
   if (event.key == "Backspace") {
     // erase last letter
     if (col <= 0 && row > 0) {
