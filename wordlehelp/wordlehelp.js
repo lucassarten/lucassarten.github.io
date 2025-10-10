@@ -2357,19 +2357,7 @@ boardEl.addEventListener('touchstart', function (e) {
     // ensure page stays at top after keyboard opens
     setTimeout(() => window.scrollTo(0, 0), 50);
   }
-  // extra safety: attempt to reset scroll in case the browser scrolled
-  setTimeout(() => window.scrollTo(0, 0), 100);
 }, {passive: false});
-
-// also focus the hidden input when clicking anywhere on the board (desktop optional)
-boardEl.addEventListener('mousedown', function () {
-  try {
-    hiddenInput.focus({ preventScroll: true });
-  } catch (err) {
-    hiddenInput.focus();
-    setTimeout(() => window.scrollTo(0, 0), 50);
-  }
-});
 
 // display the results list on page load
 window.addEventListener("load", (event) => {
@@ -2408,52 +2396,6 @@ document.addEventListener("keydown", function (event) {
     row++;
   }
   findGuesses();
-});
-
-// forward input from the hidden mobile input to the same handlers as keyboard events
-hiddenInput.addEventListener('input', function (e) {
-  const val = hiddenInput.value;
-  if (!val) return;
-  // take only the last character typed
-  const ch = val[val.length - 1];
-  // simulate a keydown letter event
-  const fakeEvent = { key: ch };
-  // reuse the key handling logic (only accepts letters)
-  if (/^[a-z]$/i.test(fakeEvent.key)) {
-    if (row == 5 && col == 5) return; // board is full
-    document.getElementById("board").children[row].children[col].textContent =
-      fakeEvent.key;
-    document
-      .getElementById("board")
-      .children[row].children[col].setAttribute("colour", "grey");
-    if (col <= 4) col++; // advance col/row
-    if (col >= 5 && row < 5) {
-      col = 0;
-      row++;
-    }
-    findGuesses();
-  }
-  // clear the input so mobile keyboards keep sending characters (prevents long strings)
-  hiddenInput.value = '';
-});
-
-// handle backspace from mobile soft keyboard using keydown on the hidden input
-hiddenInput.addEventListener('keydown', function (event) {
-  if (event.key === 'Backspace') {
-    event.preventDefault();
-    // emulate the same backspace behaviour as the document keydown
-    if (col <= 0 && row > 0) {
-      col = 5;
-      if (row > 0) row--;
-    }
-    if (col > 0) col--;
-    document.getElementById("board").children[row].children[col].textContent =
-      " ";
-    document
-      .getElementById("board")
-      .children[row].children[col].setAttribute("colour", "none");
-    findGuesses();
-  }
 });
 
 // listener for board click input, handles mouse clicks that change the colour of tiles
