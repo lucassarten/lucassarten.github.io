@@ -2346,8 +2346,6 @@ document.body.appendChild(hiddenInput);
 // When the board is tapped on mobile, focus the hidden input so the on-screen keyboard appears
 const boardEl = document.getElementById('board');
 boardEl.addEventListener('touchstart', function (e) {
-  // prevent double handling by the click handler
-  e.preventDefault();
   // try to focus without scrolling; some browsers don't support the option, so fallback and
   // reset scroll after a short timeout
   try {
