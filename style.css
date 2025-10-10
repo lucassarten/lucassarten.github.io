@@ -247,7 +247,7 @@ input:checked + .slider:before {
 
 @media only screen and (max-width: 420px) {
   .button {
-    width: 100%;
+    width: 80%;
   }
   .card-actions {
     gap: 6px;
