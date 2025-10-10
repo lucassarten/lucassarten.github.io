@@ -2342,6 +2342,9 @@ hiddenInput.autocapitalize = 'off';
 hiddenInput.autocomplete = 'off';
 hiddenInput.spellcheck = false;
 document.body.appendChild(hiddenInput);
+  
+const boardEl = document.getElementById('board');
+boardEl.addEventListener('touchstart', function (e) {}, {passive: false});
 
 // add a small mobile-only button below the board to explicitly open the keyboard
 function createMobileOpenKeyboardButton() {
