@@ -2320,6 +2320,34 @@ const words = [
 col = 0;
 row = 0;
 
+// create a hidden text input to receive mobile keyboard input
+const hiddenInput = document.createElement('input');
+hiddenInput.setAttribute('type', 'text');
+hiddenInput.setAttribute('inputmode', 'text');
+hiddenInput.setAttribute('aria-hidden', 'true');
+hiddenInput.style.position = 'absolute';
+hiddenInput.style.opacity = '0';
+hiddenInput.style.left = '-9999px';
+hiddenInput.style.height = '1px';
+hiddenInput.style.width = '1px';
+hiddenInput.autocapitalize = 'off';
+hiddenInput.autocomplete = 'off';
+hiddenInput.spellcheck = false;
+document.body.appendChild(hiddenInput);
+
+// When the board is tapped on mobile, focus the hidden input so the on-screen keyboard appears
+const boardEl = document.getElementById('board');
+boardEl.addEventListener('touchstart', function (e) {
+  // prevent double handling by the click handler
+  e.preventDefault();
+  hiddenInput.focus();
+}, {passive: false});
+
+// also focus the hidden input when clicking anywhere on the board (desktop optional)
+boardEl.addEventListener('mousedown', function () {
+  hiddenInput.focus();
+});
+
 // display the results list on page load
 window.addEventListener("load", (event) => {
   findGuesses();
@@ -2355,6 +2383,52 @@ document.addEventListener("keydown", function (event) {
     row++;
   }
   findGuesses();
+});
+
+// forward input from the hidden mobile input to the same handlers as keyboard events
+hiddenInput.addEventListener('input', function (e) {
+  const val = hiddenInput.value;
+  if (!val) return;
+  // take only the last character typed
+  const ch = val[val.length - 1];
+  // simulate a keydown letter event
+  const fakeEvent = { key: ch };
+  // reuse the key handling logic (only accepts letters)
+  if (/^[a-z]$/i.test(fakeEvent.key)) {
+    if (row == 5 && col == 5) return; // board is full
+    document.getElementById("board").children[row].children[col].textContent =
+      fakeEvent.key;
+    document
+      .getElementById("board")
+      .children[row].children[col].setAttribute("colour", "grey");
+    if (col <= 4) col++; // advance col/row
+    if (col >= 5 && row < 5) {
+      col = 0;
+      row++;
+    }
+    findGuesses();
+  }
+  // clear the input so mobile keyboards keep sending characters (prevents long strings)
+  hiddenInput.value = '';
+});
+
+// handle backspace from mobile soft keyboard using keydown on the hidden input
+hiddenInput.addEventListener('keydown', function (event) {
+  if (event.key === 'Backspace') {
+    event.preventDefault();
+    // emulate the same backspace behaviour as the document keydown
+    if (col <= 0 && row > 0) {
+      col = 5;
+      if (row > 0) row--;
+    }
+    if (col > 0) col--;
+    document.getElementById("board").children[row].children[col].textContent =
+      " ";
+    document
+      .getElementById("board")
+      .children[row].children[col].setAttribute("colour", "none");
+    findGuesses();
+  }
 });
 
 // listener for board click input, handles mouse clicks that change the colour of tiles

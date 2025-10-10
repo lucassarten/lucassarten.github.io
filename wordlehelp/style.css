@@ -3,7 +3,7 @@
 }
 
 html {
-  background-color: #9675b8;
+  background-color: #f4effa;
   padding: 0;
   margin: 0;
 }
@@ -16,20 +16,21 @@ body {
 
 .page-title {
   line-height: 1.8;
-  color: white;
+  color: #9b72cf;
   font-family: Allerta;
   margin: 20px 2% 20px 2%;
   text-align: center;
 }
 
 .board {
-  background: #9675b8;
+  background: #c8b1e4;
   display: grid;
   margin: 0 auto;
   grid-template-rows: repeat(6, 1fr);
   grid-gap: 5px;
   padding: 10px;
   box-sizing: border-box;
+  border-radius: 10px;
 }
 
 .row {
@@ -39,7 +40,7 @@ body {
 }
 
 .tile {
-  background: #9675b8;
+  background: #c8b1e4;
   color: white;
   width: 100%;
   display: inline-flex;
@@ -55,7 +56,7 @@ body {
 }
 
 .tile[colour="none"] {
-  border: 1px solid #ffe7ff;
+  border: 2px solid #ffe7ff;
 }
 
 .tile[colour="grey"] {
